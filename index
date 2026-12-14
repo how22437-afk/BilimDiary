@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BilimDiary" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <title>BilimDiary</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 40px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 22px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .clock-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .timer { font-size: 24px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .panel.active { display: block; }
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 14px;
+      background: var(--card-2);
+      color: var(--text);
+    }
+    input { flex: 1; min-width: 140px; }
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-small {
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .done { text-decoration: line-through; color: var(--muted); }
+    .badge {
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>BilimDiary</h1>
+          <div class="sub" id="dateLabel">Загрузка даты...</div>
+        </div>
+        <div class="row" style="margin:0;">
+          <button class="btn-small" id="simBtn">Симуляция: выкл</button>
+          <input type="time" id="simTime" value="08:15" style="min-width:auto; padding:6px 8px;" />
+        </div>
+      </div>
+      <div class="clock-box">
+        <div>
+          <div class="badge" id="bellStatus">Ожидание звонка</div>
+          <div id="currentTime" style="font-size:15px; font-weight:600; margin-top:2px;">--:--:--</div>
+        </div>
+        <div class="timer" id="countdown">--:--</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="schedule">Расписание</button>
+      <button class="tab-btn" data-tab="bells">Звонки</button>
+      <button class="tab-btn" data-tab="hw">Домашка</button>
+    </div>
+
+    <section class="panel active" id="tab-schedule">
+      <div class="row">
+        <select id="daySelect">
+          <option value="1">Понедельник</option>
+          <option value="2">Вторник</option>
+          <option value="3">Среда</option>
+          <option value="4">Четверг</option>
+          <option value="5">Пятница</option>
+          <option value="6">Суббота</option>
+        </select>
+        <input type="text" id="lessonInput" placeholder="Новый урок (например, Физика)" />
+        <button class="btn-primary" id="addLessonBtn">Добавить</button>
+      </div>
+      <div class="list" id="scheduleList"></div>
+    </section>
+
+    <section class="panel" id="tab-bells">
+      <div class="row">
+        <input type="text" id="bellName" placeholder="Название (например, 1 урок)" />
+        <input type="time" id="bellStart" value="08:00" style="min-width:auto;" />
+        <input type="time" id="bellEnd" value="08:45" style="min-width:auto;" />
+        <button class="btn-primary" id="addBellBtn">Добавить</button>
+      </div>
+      <div class="list" id="bellsList"></div>
+    </section>
+
+    <section class="panel" id="tab-hw">
+      <div class="row">
+        <input type="text" id="hwSubject" placeholder="Предмет" />
+        <input type="text" id="hwTask" placeholder="Задание" />
+        <button class="btn-primary" id="addHwBtn">Добавить</button>
+      </div>
+      <div class="list" id="hwList"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "bilim_diary_v1";
+    const defaultData = {
+      schedule: {
+        1: ["Математика", "Физика", "История Казахстана", "Английский язык"],
+        2: ["Химия", "Биология", "География", "Русский язык"],
+        3: ["Алгебра", "Информатика", "Казахский язык", "Физкультура"],
+        4: ["Геометрия", "Физика", "Всемирная история", "Литература"],
+        5: ["Химия", "Биология", "Английский язык", "Казахский язык"],
+        6: ["Факультатив", "Консультация"]
+      },
+      bells: [
+        { name: "1 урок", start: "08:00", end: "08:45" },
+        { name: "2 урок", start: "08:55", end: "09:40" },
+        { name: "3 урок", start: "09:50", end: "10:35" },
+        { name: "4 урок", start: "10:50", end: "11:35" },
+        { name: "5 урок", start: "11:45", end: "12:30" }
+      ],
+      hw: [
+        { text: "Физика — решить задачи №1–5 в тетради", done: false },
+        { text: "Английский — выучить слова к диктанту", done: false }
+      ]
+    };
+
+    let state = loadState();
+    let simEnabled = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        return { ...structuredClone(defaultData), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    const daySelect = document.getElementById("daySelect");
+    const todayDay = new Date().getDay();
+    daySelect.value = todayDay >= 1 && todayDay <= 6 ? String(todayDay) : "1";
+    daySelect.addEventListener("change", renderSchedule);
+
+    document.getElementById("addLessonBtn").addEventListener("click", () => {
+      const input = document.getElementById("lessonInput");
+      const val = input.value.trim();
+      if (!val) return;
+      const d = daySelect.value;
+      state.schedule[d] = state.schedule[d] || [];
+      state.schedule[d].push(val);
+      input.value = "";
+      saveState();
+      renderSchedule();
+    });
+
+    function renderSchedule() {
+      const box = document.getElementById("scheduleList");
+      const d = daySelect.value;
+      const items = state.schedule[d] || [];
+      box.innerHTML = "";
+      if (!items.length) {
+        box.innerHTML = '<div class="badge">На этот день уроков пока нет</div>';
+        return;
+      }
+      items.forEach((lesson, idx) => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `<span><strong>${idx + 1}.</strong> ${escapeHtml(lesson)}</span>`;
+        const del = document.createElement("button");
+        del.className = "btn-small";
+        del.textContent = "Удалить";
+        del.onclick = () => {
+          state.schedule[d].splice(idx, 1);
+          saveState();
+          renderSchedule();
+        };
+        div.appendChild(del);
+        box.appendChild(div);
+      });
+    }
+
+    document.getElementById("addBellBtn").addEventListener("click", () => {
+      const name = document.getElementById("bellName").value.trim();
+      const start = document.getElementById("bellStart").value;
+      const end = document.getElementById("bellEnd").value;
+      if (!name || !start || !end) return;
+      state.bells.push({ name, start, end });
+      state.bells.sort((a, b) => a.start.localeCompare(b.start));
+      document.getElementById("bellName").value = "";
+      saveState();
+      renderBells();
+    });
+
+    function renderBells() {
+      const box = document.getElementById("bellsList");
+      box.innerHTML = "";
+      state.bells.forEach((b, idx) => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `<span><strong>${escapeHtml(b.name)}</strong> <span class="badge">${b.start} – ${b.end}</span></span>`;
+        const del = document.createElement("button");
+        del.className = "btn-small";
+        del.textContent = "Удалить";
+        del.onclick = () => {
+          state.bells.splice(idx, 1);
+          saveState();
+          renderBells();
+        };
+        div.appendChild(del);
+        box.appendChild(div);
+      });
+    }
+
+    document.getElementById("addHwBtn").addEventListener("click", () => {
+      const subj = document.getElementById("hwSubject").value.trim();
+      const task = document.getElementById("hwTask").value.trim();
+      if (!subj && !task) return;
+      const text = subj && task ? `${subj} — ${task}` : (subj || task);
+      state.hw.unshift({ text, done: false });
+      document.getElementById("hwSubject").value = "";
+      document.getElementById("hwTask").value = "";
+      saveState();
+      renderHw();
+    });
+
+    function renderHw() {
+      const box = document.getElementById("hwList");
+      box.innerHTML = "";
+      if (!state.hw.length) {
+        box.innerHTML = '<div class="badge">Домашних заданий пока нет</div>';
+        return;
+      }
+      state.hw.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "item";
+        const span = document.createElement("span");
+        span.textContent = item.text;
+        span.style.cursor = "pointer";
+        if (item.done) span.classList.add("done");
+        span.onclick = () => {
+          item.done = !item.done;
+          saveState();
+          renderHw();
+        };
+        const del = document.createElement("button");
+        del.className = "btn-small";
+        del.textContent = "Удалить";
+        del.onclick = () => {
+          state.hw.splice(idx, 1);
+          saveState();
+          renderHw();
+        };
+        div.append(span, del);
+        box.appendChild(div);
+      });
+    }
+
+    const simBtn = document.getElementById("simBtn");
+    simBtn.addEventListener("click", () => {
+      simEnabled = !simEnabled;
+      simBtn.textContent = simEnabled ? "Симуляция: вкл" : "Симуляция: выкл";
+      tickClock();
+    });
+
+    function toSec(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 3600 + m * 60;
+    }
+
+    function fmtSec(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return h > 0
+        ? `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`
+        : `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function tickClock() {
+      const now = new Date();
+      document.getElementById("dateLabel").textContent = now.toLocaleDateString("ru-RU", {
+        weekday: "long", day: "numeric", month: "long"
+      });
+
+      let curSec;
+      if (simEnabled) {
+        const [sh, sm] = (document.getElementById("simTime").value || "08:00").split(":").map(Number);
+        curSec = sh * 3600 + sm * 60 + now.getSeconds();
+      } else {
+        curSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      }
+
+      document.getElementById("currentTime").textContent = "Время: " + fmtSec(curSec);
+
+      let status = "Уроки на сегодня завершены";
+      let rem = 0;
+
+      for (const b of state.bells) {
+        const st = toSec(b.start);
+        const en = toSec(b.end);
+        if (curSec < st) {
+          status = `До начала: ${b.name} (${b.start})`;
+          rem = st - curSec;
+          break;
+        }
+        if (curSec >= st && curSec < en) {
+          status = `Идёт: ${b.name} (до ${b.end})`;
+          rem = en - curSec;
+          break;
+        }
+      }
+
+      document.getElementById("bellStatus").textContent = status;
+      document.getElementById("countdown").textContent = fmtSec(rem);
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    renderSchedule();
+    renderBells();
+    renderHw();
+    tickClock();
+    setInterval(tickClock, 1000);
+  </script>
+</body>
+</html>
